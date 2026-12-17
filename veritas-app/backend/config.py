@@ -14,23 +14,20 @@ def _default_checkpoint() -> Path:
         return Path(env).expanduser()
     models = REPO_ROOT / "models"
     for candidate in (
-        models / "full_veritas_defacto_best.zip",
-        models / "full_veritas_defacto_best.pt",
-        *sorted(models.glob("full_veritas_defacto_best*.zip"), key=lambda p: p.stat().st_mtime, reverse=True),
-        models / "full_veritas_wild_best.zip",
-        models / "full_veritas_wild_best.pt",
-        models / "full_veritas_best.zip",
-        models / "full_veritas_best.pt",
+        models / "veritas_v4_1_140k_best.pt",
+        models / "veritas_v4_1_140k_best.zip",
+        *sorted(models.glob("veritas_v4_1_140k_best*.pt"), key=lambda p: p.stat().st_mtime, reverse=True),
+        *sorted(models.glob("veritas_v4_1_140k_best*.zip"), key=lambda p: p.stat().st_mtime, reverse=True),
         APP_ROOT / "backend" / "models" / "checkpoint.pt",
     ):
         if candidate.exists():
             return candidate
-    return models / "full_veritas_defacto_best.zip"
+    return models / "veritas_v4_1_140k_best.pt"
 
 
 def _checkpoint_kind(path: Path) -> str:
     name = path.name.lower()
-    if "wild" in name and "defacto" not in name:
+    if "wild" in name:
         return "wild"
     return "openforensics"
 

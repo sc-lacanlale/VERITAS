@@ -1,46 +1,27 @@
 # VERITAS
 
-Vision-based EfficientNet-Reinforced Image Tampering Authentication and ASPP-Segmentation MTL-Framework.
+Face-image tampering detection. This repo has the final training notebooks and the inference app.
 
-Four EfficientNet-B7 variants, one experiment per notebook, face-crop level:
+## Notebooks
 
-| Name | Multi-stream | Segmentation |
-| --- | --- | --- |
-| `baseline_effb7_*` | no | no |
-| `multistream_no_seg_*` | yes | no |
-| `seg_no_multistream_*` | no | yes |
-| `full_veritas_*` | yes | yes |
+Run `01`–`04` on Kaggle with **GPU T4 x2**. Attach:
 
-| Study | Folder | Files |
-| --- | --- | --- |
-| OpenForensics Wild | `notebooks-wild/` | `WILD_01` … `WILD_05` |
-| OpenForensics Full (GT-mask) | `notebooks-of/` | `OF_01` … `OF_05` |
-| Wild + generated masks | `notebooks-ow/` | `OW_00` … `OW_05` |
-| Wild + masks, corrected implementation and late fusion | [`notebooks-ow-v2/`](notebooks-ow-v2/README.md) | `OWV2_01` … `OWV2_06` |
-| Wild + masks, improved model and component experiments | [`notebooks-ow-v3/`](notebooks-ow-v3/README.md) | `OWV3_00` … `OWV3_11` |
+- Dataset: `ahmedgamal/openforensics-wild-dataset`
+- Mask output: `clarenceshanley/veritas-ow-00-generate-masks`
 
-Wild B0 capacity check: `notebooks-wild-b0/`.
+`05` and `06` use that same Wild dataset plus the completed version-7 mask output named inside each notebook.
 
-The inference app uses the OpenForensics Full checkpoint (`full_veritas_defacto_best.zip` from `OF_04_full`). Teammates: **`APP_SETUP.md`**.
-
-Kaggle steps: **`KAGGLE_RUN_GUIDE.md`**. `WILD_05_compare` can attach the Full (`*_defacto`) checkpoint to score Wild Test.
-
-## What is in this repo
-
-| Path | Purpose |
+| Notebook | What it does |
 | --- | --- |
-| `notebooks-wild/` | Wild B7 ablations + compare |
-| `notebooks-of/` | OpenForensics Full B7 ablations + compare |
-| `notebooks-ow/` | Paint a mask for every Wild image, then train on those masks |
-| `notebooks-wild-b0/` | Wild EfficientNet-B0 baseline |
-| `make_wild_notebook.py` | Regenerates Wild notebooks |
-| `make_defacto_notebook.py` | Regenerates `notebooks-of/` |
-| `make_ow_notebooks.py` | Regenerates `notebooks-ow/` |
-| `make_ow_v2_notebooks.py` | Regenerates the separate v2 study with a matched B7 baseline |
-| `make_ow_v3_notebooks.py` | Regenerates the v3 audit, ten training variants, and matched core comparison |
-| `split_group_notebooks.py` | Regenerates both |
-| `KAGGLE_RUN_GUIDE.md` | Kaggle instructions |
-| `APP_SETUP.md` | Run the inference app |
-| `veritas-app/` | Inference UI + API |
+| `notebooks/01_prototype_comparison.ipynb` | Trains VERITAS and a matched EfficientNet-B7 baseline on the same 28,000-image subset, then scores all 10,905 test images. |
+| `notebooks/02_robustness_stress_test.ipynb` | Scores those saved prototype checkpoints again under JPEG compression, blur, and resize. Does not retrain. |
+| `notebooks/03_full_baseline.ipynb` | Full 140,000-image EfficientNet-B7 baseline, using the same pipeline and schedule as the final model. |
+| `notebooks/04_full_veritas.ipynb` | Full 140,000-image training of VERITAS, then the same five test conditions. |
+| `notebooks/05_multistream_only.ipynb` | Component run: multi-stream features, no segmentation. |
+| `notebooks/06_segmentation_only.ipynb` | Component run: segmentation, no multi-stream. |
 
-Images are not stored here. Attach the dataset on Kaggle. The ~800 MB zip is not in git.
+`01` and `02` are the design runs. `03` and `04` are the full training runs. `03` is the baseline. `04` is the proposed model. `05` and `06` are the component runs used alongside that training.
+
+## App
+
+`veritas-app/` is the inference UI and API. Setup is in [`APP_SETUP.md`](APP_SETUP.md). Put the trained checkpoint in `models/`.
